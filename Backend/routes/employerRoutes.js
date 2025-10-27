@@ -3,29 +3,16 @@ const router = express.Router();
 const employerController = require('../controllers/employerController');
 const auth = require('../middleware/auth');
 
-// GET all employers (public or protected - you decide)
-router.get('/', (req, res) => {
-    res.json({ 
-        message: 'Employers API is working!',
-        endpoints: {
-            'POST /register': 'Employer registration',
-            'POST /login': 'Employer login',
-            'GET /profile': 'Get employer profile (protected)',
-            'GET /internships': 'Get employer internships (protected)',
-            'GET /applications': 'Get applications (protected)'
-        }
-    });
-});
-
-
-
 // Public routes
 router.post('/register', employerController.register);
 router.post('/login', employerController.login);
 
-// Protected routes (require authentication)
+// Protected employer routes
 router.get('/profile', auth, employerController.getProfile);
+router.put('/profile', auth, employerController.updateProfile);
 router.get('/internships', auth, employerController.getMyInternships);
 router.get('/applications', auth, employerController.getMyApplications);
+router.get('/dashboard/stats', auth, employerController.getDashboardStats);
+router.get('/dashboard/recent-applications', auth, employerController.getRecentApplications);
 
 module.exports = router;

@@ -1,4 +1,6 @@
 const Employer = require('../models/employer');
+const Internship = require('../models/internship');
+const Application = require('../models/application');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
@@ -54,6 +56,7 @@ const employerController = {
                     id: employer.id,
                     company_name: employer.company_name,
                     email: employer.email,
+                    industry: employer.industry,
                     is_verified: employer.is_verified
                 }
             });
@@ -77,6 +80,28 @@ const employerController = {
         }
     },
 
+    // Update employer profile
+    updateProfile: async (req, res) => {
+        try {
+            const employerId = req.user.id;
+            const updateData = req.body;
+
+            const affectedRows = await Employer.update(employerId, updateData);
+            if (affectedRows === 0) {
+                return res.status(404).json({ error: 'Employer not found' });
+            }
+
+            const updatedEmployer = await Employer.getById(employerId);
+            res.json({ 
+                message: 'Profile updated successfully',
+                employer: updatedEmployer 
+            });
+        } catch (error) {
+            console.error('Error updating employer profile:', error);
+            res.status(500).json({ error: 'Failed to update profile' });
+        }
+    },
+
     // Get employer's internships
     getMyInternships: async (req, res) => {
         try {
@@ -96,6 +121,45 @@ const employerController = {
         } catch (error) {
             console.error('Error fetching applications:', error);
             res.status(500).json({ error: 'Failed to fetch applications' });
+        }
+    },
+
+    // Get dashboard statistics
+    getDashboardStats: async (req, res) => {
+        try {
+            const employerId = req.user.id;
+            
+            const [internships, applications] = await Promise.all([
+                Employer.getInternships(employerId),
+                Employer.getApplications(employerId)
+            ]);
+
+            const stats = {
+                totalJobs: internships.length,
+                totalApplications: applications.length,
+                pendingApplications: applications.filter(app => app.status === 'Pending').length,
+                activeJobs: internships.filter(job => new Date(job.deadline) > new Date()).length
+            };
+
+            res.json(stats);
+        } catch (error) {
+            console.error('Error fetching dashboard stats:', error);
+            res.status(500).json({ error: 'Failed to fetch dashboard statistics' });
+        }
+    },
+
+    // Get recent applications
+    getRecentApplications: async (req, res) => {
+        try {
+            const applications = await Employer.getApplications(req.user.id);
+            const recentApplications = applications
+                .sort((a, b) => new Date(b.applied_at) - new Date(a.applied_at))
+                .slice(0, 5);
+            
+            res.json(recentApplications);
+        } catch (error) {
+            console.error('Error fetching recent applications:', error);
+            res.status(500).json({ error: 'Failed to fetch recent applications' });
         }
     }
 };

@@ -10,16 +10,17 @@ const internshipRoutes = require('./routes/internshipRoutes');
 const employerRoutes = require('./routes/employerRoutes');
 const authRoutes = require('./routes/authRoutes');
 const applicationRoutes = require('./routes/applicationRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 //const uploadRoutes = require('./routes/uploadRoutes'); // ✅ Added
 
 // Import database connection
 const db = require('./config/db');
 
 const app = express();
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || 4000;
 
 // =====================
-// 🌍 Middleware
+//  Middleware
 // =====================
 app.use(cors());
 app.use(express.json());
@@ -35,6 +36,7 @@ app.use('/api/internships', internshipRoutes);
 app.use('/api/employers', employerRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/applications', applicationRoutes);
+app.use('/api/admin', adminRoutes);
 //app.use('/api/upload', uploadRoutes); // ✅ Added upload route
 
 // =====================
@@ -55,15 +57,15 @@ app.get('/', (req, res) => {
     });
 });
 
-// =====================
-// ❤️ Health Check
+
+
 // =====================
 app.get('/health', async (req, res) => {
     try {
         await db.execute('SELECT 1');
         res.json({ 
-            status: '✅ Healthy',
-            database: '✅ Connected',
+            status: ' Healthy',
+            database: ' Connected',
             timestamp: new Date().toISOString()
         });
     } catch (error) {
@@ -76,7 +78,7 @@ app.get('/health', async (req, res) => {
 });
 
 // =====================
-// 🚫 404 Handler
+
 // =====================
 app.use('*', (req, res) => {
     res.status(404).json({ 
@@ -85,12 +87,12 @@ app.use('*', (req, res) => {
     });
 });
 
-// =====================
-// 🚀 Start Server
-// =====================
+
+
+// 
 app.listen(PORT, () => {
-    console.log(`🚀 Server is running on port ${PORT}`);
-    console.log(`🔗 API: http://localhost:${PORT}`);
+    console.log(` Server is running on port ${PORT}`);
+    console.log(` API: http://localhost:${PORT}`);
 });
 
 module.exports = app; // Export for testing

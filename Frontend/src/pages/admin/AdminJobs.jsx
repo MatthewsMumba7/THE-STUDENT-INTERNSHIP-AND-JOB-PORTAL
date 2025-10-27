@@ -1,155 +1,102 @@
 // src/pages/admin/AdminJobs.jsx
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
+import { adminAPI } from "../../services/api";
 import toast from "react-hot-toast";
 
 export default function AdminJobs() {
   const [jobs, setJobs] = useState([]);
-  const [filter, setFilter] = useState("");
-  const pendingRef = useRef(null);
+  const [loading, setLoading] = useState(true);
+
+  const loadJobs = async () => {
+    try {
+      const res = await adminAPI.getJobs();
+      setJobs(res);
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to fetch jobs");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const load = () => {
-      const raw = localStorage.getItem("employerJobs");
-      setJobs(raw ? JSON.parse(raw) : []);
-    };
-    load();
-
-    const onStorage = (e) => {
-      if (e.key === "employerJobs") {
-        setJobs(e.newValue ? JSON.parse(e.newValue) : []);
-      }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    loadJobs();
   }, []);
 
-  const commitPendingImmediately = () => {
-    if (pendingRef.current) {
-      clearTimeout(pendingRef.current.timerId);
-      localStorage.setItem("employerJobs", JSON.stringify(jobs));
-      pendingRef.current = null;
-    }
-  };
-
-  const undoDelete = () => {
-    if (!pendingRef.current) return;
-    const { item, index } = pendingRef.current;
-    const restored = [...jobs];
-    if (index >= 0 && index <= restored.length) restored.splice(index, 0, item);
-    else restored.unshift(item);
-    setJobs(restored);
-    clearTimeout(pendingRef.current.timerId);
-    pendingRef.current = null;
-    toast.success("Deletion undone");
-  };
-
-  const scheduleCommit = (item, index) => {
-    if (pendingRef.current) {
-      commitPendingImmediately();
-    }
-    const timerId = setTimeout(() => {
-      localStorage.setItem("employerJobs", JSON.stringify(jobs));
-      pendingRef.current = null;
-    }, 8000);
-    pendingRef.current = { item, index, timerId };
-
-    toast(
-      (t) => (
-        <div className="flex items-center gap-3">
-          <div>
-            Job deleted — <strong>undo?</strong>
-          </div>
-          <div className="ml-4">
-            <button
-              onClick={() => {
-                undoDelete();
-                toast.dismiss(t.id);
-              }}
-              className="bg-white text-gray-800 px-3 py-1 rounded text-sm"
-            >
-              Undo
-            </button>
-          </div>
-        </div>
-      ),
-      { duration: 8000 }
+  const toggleJobStatus = async (job) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to ${
+        job.is_active ? "deactivate" : "activate"
+      } this job?`
     );
+    if (!confirmed) return;
+
+    try {
+      const newStatus = !job.is_active;
+      await adminAPI.toggleJobActive(job.id, newStatus);
+      toast.success(`Job ${newStatus ? "activated" : "deactivated"}`);
+      setJobs((prev) =>
+        prev.map((j) => (j.id === job.id ? { ...j, is_active: newStatus } : j))
+      );
+    } catch {
+      toast.error("Failed to update job status");
+    }
   };
 
-  const handleDelete = (id) => {
-    const idx = jobs.findIndex((j) => j.id === id);
-    if (idx === -1) return;
-    const item = jobs[idx];
-    const updated = jobs.filter((j) => j.id !== id);
-    setJobs(updated);
-    scheduleCommit(item, idx);
-  };
-
-  useEffect(() => {
-    return () => {
-      if (pendingRef.current) {
-        clearTimeout(pendingRef.current.timerId);
-        localStorage.setItem("employerJobs", JSON.stringify(jobs));
-        pendingRef.current = null;
-      }
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const filtered = jobs.filter((j) => {
-    if (!filter) return true;
-    const q = filter.toLowerCase();
+  if (loading)
     return (
-      (j.title && j.title.toLowerCase().includes(q)) ||
-      (j.company && j.company.toLowerCase().includes(q)) ||
-      (j.location && j.location.toLowerCase().includes(q))
+      <div className="flex items-center justify-center h-64 text-gray-500 animate-pulse">
+        Loading jobs...
+      </div>
     );
-  });
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold border-b pb-2">All Posted Jobs</h2>
-        <input
-          type="search"
-          placeholder="Search by title, company, location"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          className="border px-3 py-2 rounded w-64"
-        />
-      </div>
+    <div className="p-6">
+      <h1 className="text-2xl font-bold mb-6 text-gray-800">Manage Jobs</h1>
 
-      {filtered.length === 0 ? (
-        <p className="text-gray-600">No jobs posted yet.</p>
+      {jobs.length === 0 ? (
+        <p className="text-gray-500 text-center">No job postings found.</p>
       ) : (
-        <div className="grid md:grid-cols-2 gap-4">
-          {filtered.map((job) => (
-            <div key={job.id} className="bg-white p-4 rounded shadow-sm border">
-              <div className="flex justify-between items-start">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {jobs.map((job) => (
+            <div
+              key={job.id}
+              className="bg-white p-5 rounded-xl shadow hover:shadow-lg transition"
+            >
+              <div className="flex justify-between items-start mb-3">
                 <div>
-                  <h3 className="text-lg font-semibold text-green-700">{job.title}</h3>
+                  <h3 className="font-semibold text-lg">{job.title}</h3>
                   <p className="text-sm text-gray-600">
-                    {job.company} • {job.location}
+                    {job.company || "Unknown company"}
                   </p>
                 </div>
-                <div>
-                  <p className="text-xs text-gray-500">Deadline</p>
-                  <p className="text-sm">{job.deadline ?? "—"}</p>
-                </div>
+                <span
+                  className={`px-2 py-1 text-xs rounded ${
+                    job.is_active
+                      ? "bg-green-100 text-green-700"
+                      : "bg-red-100 text-red-700"
+                  }`}
+                >
+                  {job.is_active ? "Active" : "Inactive"}
+                </span>
               </div>
-
-              <p className="text-sm mt-2">
-                <strong>Type:</strong> {job.type}
+              <p className="text-sm text-gray-500 mb-2">
+                Location: {job.location || "N/A"}
+              </p>
+              <p className="text-sm text-gray-500">
+                Deadline: {job.deadline || "—"}
               </p>
 
-              <div className="mt-3 flex gap-2">
-                <button
-                  onClick={() => handleDelete(job.id)}
-                  className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 text-sm"
-                >
-                  Delete
-                </button>
-              </div>
+              <button
+                onClick={() => toggleJobStatus(job)}
+                className={`mt-4 w-full py-2 rounded text-sm text-white font-medium ${
+                  job.is_active
+                    ? "bg-red-500 hover:bg-red-600"
+                    : "bg-green-500 hover:bg-green-600"
+                }`}
+              >
+                {job.is_active ? "Deactivate" : "Activate"}
+              </button>
             </div>
           ))}
         </div>

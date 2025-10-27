@@ -326,10 +326,10 @@ function detectUserType(email) {
     
     // Admin identifiers (department emails or special patterns)
     const adminDomains = [
-        'admin.university.edu',
-        'it.university.edu',
-        'careers.university.edu',
-        'internship.university.edu'
+        'admin.edu',
+        'unza.edu',
+        'university.edu'
+        
     ];
     
     // Check for student domains

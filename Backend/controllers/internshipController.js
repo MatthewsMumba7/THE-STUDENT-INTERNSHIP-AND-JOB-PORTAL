@@ -26,10 +26,16 @@ const internshipController = {
         }
     },
 
-    // Create new internship
+    // Create new internship (employer only)
     createInternship: async (req, res) => {
         try {
-            const internshipId = await Internship.create(req.body);
+            // Ensure only employers can create postings
+            if (!req.user || req.user.type !== 'employer') {
+                return res.status(403).json({ error: 'Only employers can post internships/jobs' });
+            }
+
+            const payload = { ...req.body, employer_id: req.user.id };
+            const internshipId = await Internship.create(payload);
             res.status(201).json({ 
                 message: 'Internship created successfully', 
                 id: internshipId 

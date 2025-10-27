@@ -1,8 +1,49 @@
-## FOR THIS BACKEND CENTRED COMMIT
-Open it and navigate to the backend folder using the terminal, then run the "npm install" command in it
+# 🎓 Student Internship and Job Placement Portal
 
-## To run the project correctly
-After making sure that you have changed the details in the .env and db.js(in the config sub-folder) files. You need to have two terminals, the first one for the backend and the second one for the frontend. Both work using the "npm run dev" command
+A comprehensive web-based platform connecting Computer Science students with ICT employers in Zambia. Features an intelligent resume analyzer for automated candidate screening and matching.
 
-## Login
-Login is meant to be dynamic and will recognize users based on the characteristics of their emails. Take note that the admin emails have not been improved and run on default values. To see these values check the authController.js file in the controller sub-folder in the backend folder
+
+
+## Features
+
+###  For Students
+- Create and manage professional profiles
+- Upload resumes with intelligent analysis  
+- Browse and apply for internships/jobs
+- Track application status
+- Receive skill recommendations
+
+### For Employers
+- Company profile management
+- Post and manage internship/job listings
+- Automated resume screening and scoring
+- Application management with approval workflow
+- Dashboard with analytics
+
+### For Administrators
+- User management and moderation
+- System analytics
+- Job posting verification
+
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|------------|
+| **Frontend** | React.js, Tailwind CSS, Vite |
+| **Backend** | Node.js, Express.js, JWT |
+| **Database** | MySQL |
+
+
+## Running
+- Install Node JS in the machine.
+- Move inside backend directory: `cd backend`
+- Install dependencies in backend directory: `npm install`
+- Start express server: `npm start`
+- Backend server will start on port 4000.
+- Now go inside frontend directory: `cd ..\frontend`
+- Install dependencies in frontend directory: `npm install`
+- Start web app's frontend server: `npm start`
+- Frontend server will start on port 5173.
+- Now open `http://localhost:5173/` and proceed creating jobs and applications by signing up in required categories.
+

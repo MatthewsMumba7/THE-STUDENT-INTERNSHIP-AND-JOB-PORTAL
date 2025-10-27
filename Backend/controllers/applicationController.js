@@ -2,7 +2,6 @@
 const db = require('../config/db');
 
 const applicationController = {
-  // ✅ Get all applications (admin or debug)
   getAllApplications: async (req, res) => {
     try {
       const [rows] = await db.execute(
@@ -11,7 +10,7 @@ const applicationController = {
          JOIN students s ON a.student_id = s.id
          JOIN internships i ON a.internship_id = i.id
          JOIN employers e ON i.employer_id = e.id
-         ORDER BY a.created_at DESC`
+         ORDER BY a.id DESC`  // Use id DESC instead of created_at
       );
       res.json(rows);
     } catch (error) {
@@ -20,7 +19,6 @@ const applicationController = {
     }
   },
 
-  // ✅ Get single application by ID
   getApplicationById: async (req, res) => {
     try {
       const { id } = req.params;
@@ -46,7 +44,6 @@ const applicationController = {
     }
   },
 
-  // ✅ Student applies for an internship
   createApplication: async (req, res) => {
     try {
       const { student_id, internship_id, cover_letter } = req.body;
@@ -79,7 +76,6 @@ const applicationController = {
     }
   },
 
-  // ✅ Update application status (used by employers/admin)
   updateApplicationStatus: async (req, res) => {
     try {
       const { id } = req.params;
@@ -105,20 +101,19 @@ const applicationController = {
     }
   },
 
-  // ✅ Get all applications for a specific student
   getApplicationsByStudent: async (req, res) => {
     try {
       const { studentId } = req.params;
 
       const [rows] = await db.execute(
-        `SELECT a.id, a.status, a.created_at,
+        `SELECT a.id, a.status, a.cover_letter,
                 i.title AS internship_title,
                 e.company_name AS employer_name
          FROM applications a
          JOIN internships i ON a.internship_id = i.id
          JOIN employers e ON i.employer_id = e.id
          WHERE a.student_id = ?
-         ORDER BY a.created_at DESC`,
+         ORDER BY a.id DESC`,
         [studentId]
       );
 

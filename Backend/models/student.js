@@ -6,16 +6,16 @@ class Student {
     static async create(studentData) {
         console.log('Student.create received:', studentData);
         
-        // ✅ FIXED: Destructure ALL required fields including student_id and is_active
+        
         const { name, email, password, major, student_id, is_active } = studentData;
         
-        // ✅ Validate required fields
+    
         if (!name || !email || !password || !major || !student_id) {
             throw new Error('Missing required fields for student registration');
         }
         
-        // ✅ Hash the password before storing
-        const hashedPassword = await bcrypt.hash(password, 12); // 12 salt rounds
+    
+        const hashedPassword = await bcrypt.hash(password, 12); 
         
         console.log('Executing student insert with:', {
             name, email, major, student_id, is_active
@@ -23,12 +23,12 @@ class Student {
         
         const [result] = await db.execute(
             'INSERT INTO students (name, email, password, major, student_id, is_active) VALUES (?, ?, ?, ?, ?, ?)',
-            [name, email, hashedPassword, major, student_id, is_active || true]  // ✅ Fixed: 6 values for 6 placeholders
+            [name, email, hashedPassword, major, student_id, is_active !== undefined ? is_active : true]  
         );
         return result.insertId;
     }
 
-    // Find student by email (for login)
+    
     static async findByEmail(email) {
         const [rows] = await db.execute('SELECT * FROM students WHERE email = ?', [email]);
         return rows[0];
@@ -39,16 +39,16 @@ class Student {
         return await bcrypt.compare(plainPassword, hashedPassword);
     }
 
-    // Get student without password (for safe data retrieval)
+    
     static async getByIdSafe(id) {
         const [rows] = await db.execute(
-            'SELECT id, name, email, major, student_id, created_at FROM students WHERE id = ?', 
+            'SELECT id, name, email, major, student_id, is_active, created_at FROM students WHERE id = ?', 
             [id]
         );
         return rows[0];
     }
 
-    // Add these methods to your existing Student model
+    
     static async findByIdWithPassword(id) {
         const [rows] = await db.execute('SELECT * FROM students WHERE id = ?', [id]);
         return rows[0];

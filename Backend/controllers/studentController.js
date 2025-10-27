@@ -3,12 +3,12 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
 const studentController = {
-    // Student registration with password hashing
+    
     register: async (req, res) => {
         try {
             const { name, email, password, major, gpa } = req.body;
             
-            // This checks if a student already exists
+            // checks if a student already exists
             const existingStudent = await Student.findByEmail(email);
             if (existingStudent) {
                 return res.status(400).json({ error: 'Student already exists with this email' });
